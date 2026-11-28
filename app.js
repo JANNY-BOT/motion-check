@@ -36,17 +36,17 @@ function setRegion(id,scroll=false){if(!regions.some(r=>r.id===id))throw new Err
 function render(){
  const r=regions.find(x=>x.id===selected);
  const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
- const matches=r.items.map((item,index)=>({item,index})).filter(({item})=>terms.every(term=>[item[0],item[1],item[2],item[3],item[4],...item[5],item[10]||''].join(' ').toLocaleLowerCase().includes(term)));
+ const matches=r.items.map((item,index)=>({item,index})).filter(({item})=>(typeof matchesPosition!=='function'||matchesPosition(item))&&terms.every(term=>[item[0],item[1],item[2],item[3],item[4],...item[5],item[10]||''].join(' ').toLocaleLowerCase().includes(term)));
  if(!matches.some(m=>m.index===condition))condition=matches[0]?.index??-1;
  const d=r.items[condition];
  $('condition-search').value=query;
- $('search-status').textContent=terms.length?`找到 ${matches.length} / ${r.items.length} 个条目；仅按文字查找，不代表诊断。`:`本部位共 ${r.items.length} 个条目，可按运动、位置或伤病名称查找。`;
+ $('search-status').textContent=(terms.length||(typeof positionChoice!=='undefined'&&positionChoice))?`找到 ${matches.length} / ${r.items.length} 个条目；仅按文字查找，不代表诊断。`:`本部位共 ${r.items.length} 个条目，可按运动、位置或伤病名称查找。`;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  $('orientation').textContent=(view==='front'?'正面':'背面')+' · 定位示意';
  $('regions').innerHTML=regions.map(x=>`<button data-region="${x.id}" aria-pressed="${x.id===selected}">${x.name}</button>`).join('');
  $('hotspots').innerHTML=regions.filter(x=>!x.back||view==='back').map(x=>`<button class="hotspot ${x.x<50?'left-label':''}" style="left:${x.x}%;top:${x.y}%" aria-label="选择${x.name}" aria-pressed="${x.id===selected}" data-region="${x.id}"><span>${x.name}</span></button>`).join('');
  $('region-title').textContent=r.name; $('region-subtitle').textContent='按疼痛位置与表现对照；条目不代表诊断或发生概率。';$('region-count').textContent=r.items.length+' 种相关情况';
- $('conditions').innerHTML=matches.map(({item:x,index:i})=>`<button data-condition="${i}" aria-pressed="${condition===i}">${x[0]}${x[10]?`<small>${x[10]}</small>`:''}</button>`).join('');
+ $('conditions').innerHTML=matches.map(({item:x,index:i})=>`<button data-condition="${i}" aria-pressed="${condition===i}">${x[0]}${x[2]?`<small>${x[2]}</small>`:''}</button>`).join('');
  if(!d){$('detail').innerHTML='<div class="empty-result"><h3>未找到相关条目</h3><p>可尝试更简短的关键词，或清除查找查看全部。无匹配结果不能排除损伤。</p></div>';return;}
  // Use a condition-specific anatomical plate rather than magnifying the full-body silhouette.
  $('detail').innerHTML=`<div class="detail-top"><div><h3>${d[0]}</h3><div class="english">${d[1]}</div></div><span class="kind">科普条目 · 非诊断</span></div>${renderAnatomy(d)}<div class="description-row"><span class="row-icon">≈</span><div><h4>可能有怎样的感觉</h4><p>${d[3]}</p></div></div><div class="description-row"><span class="row-icon">↗</span><div><h4>常见诱因</h4><p>${d[4]}</p><div class="tags">${d[5].map(t=>`<span>${t}</span>`).join('')}</div></div></div>${d[9]?`<aside class="condition-care"><strong>就医提示</strong><p>${d[9]}</p></aside>`:''}<a class="source" href="${source[d[6]]}" target="_blank" rel="noopener">参考资料：${sourceLabel(source[d[6]])} ↗</a>${renderConditionComparison(d)}${renderRehab(d)}`;

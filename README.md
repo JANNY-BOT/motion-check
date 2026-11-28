@@ -1,3 +1,7 @@
+# V5 页面更新（2026-11-28）
+
+入口：dist/index.html。部署时上传 dist 内全部文件及 anatomy 文件夹。新增位置筛选基于已有位置描述，仅供查找，不计算病症概率。医学资料核对日期保留。
+
 # 动察 · 运动损伤自查
 
 维护与发布：[JANNY-BOT](https://github.com/JANNY-BOT) · © 2026 JANNY-BOT  
